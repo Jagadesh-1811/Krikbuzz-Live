@@ -85,3 +85,15 @@
 
 - **JSX-Only Next.js App Router**: `app/layout.js`, `app/page.js`, `components/MatchCentre.jsx`, `components/AuthModal.jsx`, `components/PwaRegister.jsx`, `lib/api.js`.
 - **Offline & Installable PWA**: `public/manifest.json` (icons + shortcuts) and `public/sw.js` (Network-First for `/` and `/api/*` with offline cache fallback; Cache-First for static SVG assets) plus `localStorage` scorecard caching.
+
+---
+
+## 6. Key Trade-offs
+
+| Decision | Trade-off | Rationale |
+|---|---|---|
+| **Firestore + Write-Through Cache** | Single-instance cache assumes 1 writer for `demo` unless Redis is enabled; memory fallback does not persist across restarts when no GCP key is attached. | Avoids exhausting Firebase Spark's 50k/day read quota on 2s simulator ticks while keeping full Firestore compatibility and zero-config local/Fly.io startup. |
+| **Native FastAPI WebSockets vs Socket.IO** | Requires implementing custom `since` replay and jittered backoff on the client. | Lighter wire protocol, exact control over hold-buffer gapless replay, and zero extra client/server Socket.IO overhead. |
+| **Deterministic DB Functions for `/ask`** | Only answers questions matching supported intents (`top_scorer`, `bowler_figures`, `current_score`, `last_over`, `run_rate`, `wickets`). | Guarantees the LLM never invents or miscalculates match statistics. |
+| **Non-Blocking Commentary + Template Fallback** | If Gemini hits `429` or times out, that ball receives a template line instead of waiting. | Preserves the `< 1s` ball delivery SLA regardless of external LLM latency or free-tier rate limits. |
+| **Vercel (Frontend) + Fly.io (Backend)** | Two separate hosts requiring `CORS_ORIGINS` coordination. | Vercel Serverless cannot hold long-lived WebSockets or run a 2s background simulator, whereas Fly.io (`auto_stop_machines = "off"`) keeps the match alive continuously. |

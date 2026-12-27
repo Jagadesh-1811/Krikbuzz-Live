@@ -133,3 +133,37 @@ npm run build
 ## Known Limits
 - Chat rate limiting (`5` messages / `10s`) uses an in-memory per-process sliding window; move rate-limit counters to Redis for multi-instance deployments.
 - On Firebase Spark free tier (50k reads / 20k writes per day), `GoogleFirestoreAdapter` uses a write-through read cache and a 60s quota-cooldown circuit breaker to keep the live demo running smoothly if daily Firestore quota is reached.
+
+---
+
+## Test Logins
+
+| Role | Email | Password | Notes |
+|---|---|---|---|
+| **Admin** | `admin@krikbuzz.live` | `Admin@12345` | Seeded by migration `0002` (from `ADMIN_*` env vars); can call `/api/matches/demo/simulate`. |
+| **Fan** | Sign up via UI or `POST /api/auth/signup` | Any (`>= 6` chars) | Signup always assigns `fan` role regardless of client payload. |
+
+---
+
+## Feature Status
+
+| Requirement | Status | Notes |
+|---|---|---|
+| **M1** Auth & roles (`fan` / `admin`) | Done | `bcrypt` + JWT + server-side role guards (`401` / `403`) |
+| **M2** Live feed & recounted scoreboard | Done | 2s simulator on `demo`, legal-ball overs, wides/no-balls handled |
+| **M3** Realtime & gapless `since` replay | Done | Hold-buffer replay in `WebSocketHub` + client REST gap backfill |
+| **M4** Over predictions & leaderboard | Done | Over-start lock (`400`), unique index (`409`), idempotent `10`/`3`/`0` scoring |
+| **M5** Fan chat, rate limit & moderation | Done | 5 msgs/10s (`429`), AI + regex moderation (`422`), never broadcast |
+| **M6** Grounded AI commentary & `/ask` | Done | Non-blocking commentary + number-check guard + DB-grounded `/ask` |
+| **M7** Mobile UI, a11y, loading/error states | Done | Blue & White responsive PWA, `aria-live="polite"`, reconnecting banner |
+| **G1** Redis pub/sub scaling | Done | Supported via `REDIS_URL` in `ws_hub.py` |
+| **G2** AI innings summary (3 highlights) | Done | Broadcast on innings end (`type: "summary"`) |
+| **Bonus** PWA offline scorecard, Voice Ask, Wicket alerts | Done | `sw.js` + `localStorage` cache, `SpeechRecognition`, `Notification` API |
+
+---
+
+## AI Usage Log
+
+- **Development Assistant**: Used Antigravity (Gemini) for scaffolding the FastAPI + `uv` backend, Firestore migration runner, `pytest` contract tests, Fly.io deployment config, and Next.js JSX PWA components, as well as debugging Fly.io Python 3.12 pinning and Vercel `NEXT_PUBLIC_API_URL` fallback.
+- **UI/UX Design**: Used Stitch MCP (`Krikbuzz Live` project) to design the borderless broadcast layout, typography hierarchy (`Barlow Condensed` + `Inter`), and stadium telemetry components.
+- **Runtime AI**: Integrated Google Gemini (`gemini-2.0-flash`) for ball commentary, chat moderation, and `/ask` intent routing with deterministic fallbacks and strict numeric grounding.
