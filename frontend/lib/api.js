@@ -8,12 +8,17 @@ function resolveApiBase() {
     (window.location.hostname === "localhost" ||
       window.location.hostname === "127.0.0.1");
 
+  const isPlaceholder =
+    !envUrl ||
+    envUrl.includes("your-backend") ||
+    envUrl.includes("your-app");
+
   if (
-    envUrl &&
+    !isPlaceholder &&
     /^https?:\/\//i.test(envUrl) &&
     (!isBrowser || envUrl !== window.location.origin)
   ) {
-    return envUrl;
+    return envUrl.replace(/\/api$/, "");
   }
   if (!isLocal && isBrowser) {
     return PROD_API_URL;
