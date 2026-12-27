@@ -1,13 +1,21 @@
 const PROD_API_URL = "https://krikbuzz-live-api-1811.fly.dev";
 
 function resolveApiBase() {
-  const envUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
-  if (envUrl) return envUrl;
+  const envUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/$/, "");
+  const isBrowser = typeof window !== "undefined";
+  const isLocal =
+    isBrowser &&
+    (window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1");
+
   if (
-    typeof window !== "undefined" &&
-    window.location.hostname !== "localhost" &&
-    window.location.hostname !== "127.0.0.1"
+    envUrl &&
+    /^https?:\/\//i.test(envUrl) &&
+    (!isBrowser || envUrl !== window.location.origin)
   ) {
+    return envUrl;
+  }
+  if (!isLocal && isBrowser) {
     return PROD_API_URL;
   }
   return "http://127.0.0.1:8000";
