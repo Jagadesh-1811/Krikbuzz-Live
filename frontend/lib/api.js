@@ -1,12 +1,24 @@
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://127.0.0.1:8000";
+const PROD_API_URL = "https://krikbuzz-live-api-1811.fly.dev";
+
+function resolveApiBase() {
+  const envUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
+  if (envUrl) return envUrl;
+  if (
+    typeof window !== "undefined" &&
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1"
+  ) {
+    return PROD_API_URL;
+  }
+  return "http://127.0.0.1:8000";
+}
 
 export function getApiBase() {
-  return API_BASE;
+  return resolveApiBase();
 }
 
 export function getWsUrl(matchId = "demo", since = 0) {
-  const base = API_BASE.replace(/^http/i, "ws");
+  const base = resolveApiBase().replace(/^http/i, "ws");
   return `${base}/ws?matchId=${encodeURIComponent(matchId)}&since=${encodeURIComponent(since)}`;
 }
 
@@ -15,7 +27,7 @@ export async function apiRequest(path, { method = "GET", body, token } = {}) {
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(`${resolveApiBase()}${path}`, {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,
