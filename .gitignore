@@ -1,0 +1,20 @@
+# Secrets & environment
+.env
+backend/.env
+backend/firebase-key.json
+*firebase-adminsdk*.json
+
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / Next.js
+node_modules/
+frontend/.next/
+frontend/out/
+
+# OS
+.DS_Store
+Thumbs.db
